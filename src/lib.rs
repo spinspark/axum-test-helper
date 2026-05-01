@@ -1,10 +1,9 @@
 use axum::{extract::Request, response::Response, serve};
 use bytes::Bytes;
 use futures_core::future::BoxFuture;
-use http::StatusCode;
 use http::header::{HeaderName, HeaderValue};
-use std::{convert::Infallible, future::IntoFuture, net::SocketAddr};
 use std::ops::Deref;
+use std::{convert::Infallible, future::IntoFuture, net::SocketAddr};
 use tokio::net::TcpListener;
 use tower::make::Shared;
 use tower_service::Service;
@@ -51,42 +50,36 @@ impl TestClient {
         Self { client, addr }
     }
 
-    #[must_use]
     pub fn get(&self, url: &str) -> RequestBuilder {
         RequestBuilder {
             builder: self.client.get(format!("http://{}{url}", self.addr)),
         }
     }
 
-    #[must_use]
     pub fn head(&self, url: &str) -> RequestBuilder {
         RequestBuilder {
             builder: self.client.head(format!("http://{}{url}", self.addr)),
         }
     }
 
-    #[must_use]
     pub fn post(&self, url: &str) -> RequestBuilder {
         RequestBuilder {
             builder: self.client.post(format!("http://{}{url}", self.addr)),
         }
     }
 
-    #[must_use]
     pub fn put(&self, url: &str) -> RequestBuilder {
         RequestBuilder {
             builder: self.client.put(format!("http://{}{url}", self.addr)),
         }
     }
 
-    #[must_use]
     pub fn delete(&self, url: &str) -> RequestBuilder {
         RequestBuilder {
             builder: self.client.delete(format!("http://{}{url}", self.addr)),
         }
     }
 
-    #[must_use]
     pub fn patch(&self, url: &str) -> RequestBuilder {
         RequestBuilder {
             builder: self.client.patch(format!("http://{}{url}", self.addr)),
@@ -99,27 +92,25 @@ impl TestClient {
     }
 }
 
+#[must_use]
 pub struct RequestBuilder {
     builder: reqwest::RequestBuilder,
 }
 
 impl RequestBuilder {
-    #[must_use]
     pub fn body(mut self, body: impl Into<reqwest::Body>) -> Self {
         self.builder = self.builder.body(body);
         self
     }
 
-    #[must_use]
     pub fn json<T>(mut self, json: &T) -> Self
     where
-        T: serde::Serialize,
+        T: serde_core::Serialize,
     {
         self.builder = self.builder.json(json);
         self
     }
 
-    #[must_use]
     pub fn header<K, V>(mut self, key: K, value: V) -> Self
     where
         HeaderName: TryFrom<K>,
@@ -131,7 +122,6 @@ impl RequestBuilder {
         self
     }
 
-    #[must_use]
     pub fn multipart(mut self, form: reqwest::multipart::Form) -> Self {
         self.builder = self.builder.multipart(form);
         self
@@ -175,7 +165,7 @@ impl TestResponse {
 
     pub async fn json<T>(self) -> T
     where
-        T: serde::de::DeserializeOwned,
+        T: serde_core::de::DeserializeOwned,
     {
         self.response.json().await.unwrap()
     }
